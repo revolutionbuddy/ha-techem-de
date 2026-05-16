@@ -1,0 +1,24 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "title": "Techem Tenant Portal",
+                "description": "Enter your Techem tenant portal credentials.",
+                "data": {
+                    "email": "Email address",
+                    "password": "Password",
+                    "property_id": "Property ID (leave empty for auto-detection)",
+                    "scan_interval": "Update interval (minutes)"
+                }
+            }
+        },
+        "error": {
+            "invalid_auth": "Authentication failed. Check email and password.",
+            "cannot_connect": "Cannot connect to Techem portal.",
+            "no_property_id": "Property ID could not be auto-detected. Please enter manually."
+        },
+        "abort": {
+            "already_configured": "This account is already configured."
+        }
+    }
+}
