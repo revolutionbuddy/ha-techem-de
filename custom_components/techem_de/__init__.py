@@ -10,7 +10,8 @@ import voluptuous as vol
 
 from homeassistant.components.recorder import get_instance as get_recorder_instance
 from homeassistant.components.recorder.statistics import (
-    async_import_statistics,
+    async_add_external_statistics,
+    statistics_during_period,
 )
 from homeassistant.components.recorder.models import (
     StatisticData,
@@ -19,7 +20,7 @@ from homeassistant.components.recorder.models import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform, UnitOfEnergy
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import CONF_PROPERTY_ID, CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL, DOMAIN
@@ -67,13 +68,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
-    # Auto-import statistics after each coordinator update
-    async def _auto_import_after_update() -> None:
-        """Import statistics whenever the coordinator refreshes successfully."""
+    # Auto-import statistics once now and after each coordinator update
+    @callback
+    def _schedule_auto_import() -> None:
         if coordinator.data:
-            await _import_history_for_coordinator(hass, entry.entry_id, coordinator, clear=False)
+            hass.async_create_task(
+                _import_history_for_coordinator(
+                    hass, entry.entry_id, coordinator, clear=False
+                )
+            )
 
-    coordinator.async_add_listener(lambda: hass.async_create_task(_auto_import_after_update()))
+    entry.async_on_unload(coordinator.async_add_listener(_schedule_auto_import))
+    _schedule_auto_import()
 
     # Register import_history service (once per integration)
     if not hass.services.has_service(DOMAIN, SERVICE_IMPORT_HISTORY):
@@ -108,6 +114,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
+async def _async_get_base_sum(
+    hass: HomeAssistant, statistic_id: str, first_start: datetime
+) -> float:
+    """Return the stored cumulative sum right before first_start (0 if none)."""
+    stats = await get_recorder_instance(hass).async_add_executor_job(
+        statistics_during_period,
+        hass,
+        datetime(2000, 1, 1, tzinfo=timezone.utc),
+        first_start,
+        {statistic_id},
+        "hour",
+        None,
+        {"sum"},
+    )
+    rows = stats.get(statistic_id)
+    if rows and rows[-1].get("sum") is not None:
+        return float(rows[-1]["sum"])
+    return 0.0
+
+
 async def _import_history_for_coordinator(
     hass: HomeAssistant,
     entry_id: str,
@@ -129,9 +155,8 @@ async def _import_history_for_coordinator(
         # History is newest-first from the API, reverse for chronological order
         sorted_history = sorted(kwh_history, key=lambda x: x.get("period", ""))
 
-        # Build cumulative sum statistics
-        stats: list[StatisticData] = []
-        cumulative = 0.0
+        # Parse periods first so the cumulative sum can be anchored to stored data
+        entries: list[tuple[datetime, float]] = []
 
         for item in sorted_history:
             period = item.get("period")  # Format: "YYYY-MM"
@@ -148,23 +173,27 @@ async def _import_history_for_coordinator(
                 _LOGGER.warning("Skipping invalid period: %s", period)
                 continue
 
-            cumulative = round(cumulative + value, 1)
+            entries.append((start, value))
 
-            stats.append(
-                StatisticData(
-                    start=start,
-                    state=cumulative,
-                    sum=cumulative,
-                )
-            )
-
-        if not stats:
+        if not entries:
             continue
 
         # Use external statistics (source: "techem_de") to avoid recorder conflicts
         from .sensor import SERVICE_NAMES
         name = SERVICE_NAMES.get(service_key, service_key.replace("_", " ").title())
         statistic_id = f"{DOMAIN}:{service_key}_energy"
+
+        # The API only returns the last 36 months; continue from the stored sum
+        # so months that dropped out of the window keep consistent values.
+        cumulative = (
+            0.0
+            if clear
+            else await _async_get_base_sum(hass, statistic_id, entries[0][0])
+        )
+        stats: list[StatisticData] = []
+        for start, value in entries:
+            cumulative = round(cumulative + value, 1)
+            stats.append(StatisticData(start=start, state=cumulative, sum=cumulative))
 
         metadata = StatisticMetaData(
             has_sum=True,
@@ -187,7 +216,7 @@ async def _import_history_for_coordinator(
                     "Could not clear old statistics for %s: %s", statistic_id, err
                 )
 
-        async_import_statistics(hass, metadata, stats)
+        async_add_external_statistics(hass, metadata, stats)
         _LOGGER.info(
             "Imported %d historical statistics for %s (total: %.1f kWh)",
             len(stats),

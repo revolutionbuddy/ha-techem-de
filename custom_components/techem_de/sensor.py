@@ -108,7 +108,7 @@ async def async_setup_entry(
             coordinator.data,
         )
 
-    async_add_entities(entities, True)
+    async_add_entities(entities)
 
 
 class TechemConsumptionSensor(CoordinatorEntity, SensorEntity):
@@ -170,7 +170,7 @@ class TechemConsumptionSensor(CoordinatorEntity, SensorEntity):
 class TechemAverageSensor(CoordinatorEntity, SensorEntity):
     """Sensor for building average consumption."""
 
-    _attr_device_class = SensorDeviceClass.ENERGY
+    # No device class: 'energy' would forbid state class 'measurement'
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
 

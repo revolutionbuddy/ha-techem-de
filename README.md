@@ -56,13 +56,13 @@ https://mieter.techem.de/de/PRUN:HZ3:DEU01:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/con
 
 ### Energie-Dashboard
 
-Der Sensor **"Techem Heizung Energieverbrauch (Dashboard)"** ist speziell für das Home Assistant Energie-Dashboard konzipiert:
+Die Monatsverbräuche werden als externe Langzeitstatistik importiert (`techem_de:heating_energy`, Name **"Techem Heizung Energieverbrauch"**):
 
 1. Einstellungen → Dashboards → Energie
-2. **Gasverbrauch** → Sensor hinzufügen
-3. Den Sensor `Techem Heizung Energieverbrauch (Dashboard)` auswählen
+2. **Gasverbrauch** → Quelle hinzufügen
+3. Die Statistik `Techem Heizung Energieverbrauch` auswählen
 
-Dieser Sensor zeigt den kumulierten Gesamtverbrauch aus allen verfügbaren Monaten. Die Statistik-Daten für das Energie-Dashboard werden **automatisch alle 6 Stunden** importiert (bei jedem Coordinator-Update). Ein manueller Import ist nicht nötig.
+Die Statistik wird beim Start und danach **automatisch alle 6 Stunden** (bei jedem Coordinator-Update) importiert. Ein manueller Import ist nicht nötig. Der Sensor **"Techem Heizung Energieverbrauch (Dashboard)"** zeigt nur den kumulierten Gesamtverbrauch an und ist im Energie-Dashboard nicht auswählbar.
 
 ### Automatischer Statistik-Import
 

@@ -34,6 +34,8 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+REQUEST_TIMEOUT = 30
+
 
 class TechemAuthError(Exception):
     """Authentication error."""
@@ -134,7 +136,7 @@ class TechemApiClient:
             "code_challenge_method": "S256",
         }
 
-        resp = session.get(AUTHORIZE_URL, params=auth_params)
+        resp = session.get(AUTHORIZE_URL, params=auth_params, timeout=REQUEST_TIMEOUT)
         if resp.status_code != 200:
             raise TechemAuthError(
                 f"Login-Seite konnte nicht geladen werden: {resp.status_code}"
@@ -173,6 +175,7 @@ class TechemApiClient:
             },
             headers=login_headers,
             allow_redirects=False,
+            timeout=REQUEST_TIMEOUT,
         )
 
         if resp.status_code != 200:
@@ -204,6 +207,7 @@ class TechemApiClient:
                 "X-Requested-With": "XMLHttpRequest",
             },
             allow_redirects=False,
+            timeout=REQUEST_TIMEOUT,
         )
 
         redirect_url = resp.headers.get("Location", "")
@@ -245,6 +249,7 @@ class TechemApiClient:
                 "Origin": "https://mieter.techem.de",
                 "Accept": "application/json",
             },
+            timeout=REQUEST_TIMEOUT,
         )
 
         if resp.status_code != 200:
@@ -302,6 +307,7 @@ class TechemApiClient:
                 "Origin": "https://mieter.techem.de",
                 "Accept": "application/json",
             },
+            timeout=REQUEST_TIMEOUT,
         )
         if resp.status_code != 200:
             raise TechemAuthError(f"Token refresh failed: {resp.status_code}")
