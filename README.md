@@ -5,19 +5,24 @@ Custom Integration für das deutsche [Techem Mieterportal](https://mieter.techem
 ## Voraussetzungen
 
 - Home Assistant 2025.11.0 oder neuer
-- HACS (für einfache Installation)
+- HACS bzw. ab Home Assistant 2026.11 der eingebaute Marketplace (für einfache Installation)
 - Techem Mieterportal Zugangsdaten (E-Mail + Passwort)
 - Property-ID wird **automatisch erkannt** (optional manuell konfigurierbar)
 
 ## Installation
 
-### Option 1: HACS (empfohlen)
+### Option 1: HACS / Marketplace (empfohlen)
 
-1. HACS öffnen → Integrationen → Benutzerdefinierte Repositories
-2. Repository-URL eingeben: `https://github.com/revolutionbuddy/ha-techem-de`
-3. Kategorie: `Integration`
-4. Installieren und Home Assistant neu starten
-5. Einstellungen → Geräte & Dienste → Integration hinzufügen → "Techem DE" suchen
+[![Repository in HACS bzw. Marketplace öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=revolutionbuddy&repository=ha-techem-de&category=integration)
+
+Oder das Repository von Hand hinzufügen:
+
+1. Benutzerdefinierte Repositories öffnen:
+   - **Ab HA 2026.11:** Einstellungen → Marketplace → ⋮ → Benutzerdefinierte Repositories (der Marketplace muss dafür mit GitHub verbunden sein)
+   - **Ältere Versionen:** HACS → ⋮ → Benutzerdefinierte Repositories
+2. Repository-URL: `https://github.com/revolutionbuddy/ha-techem-de`, Typ: `Integration`
+3. "Techem DE Mieterportal" installieren und Home Assistant neu starten
+4. Einstellungen → Geräte & Dienste → Integration hinzufügen → "Techem DE" suchen
 
 ### Option 2: Manuell
 
@@ -33,7 +38,7 @@ Custom Integration für das deutsche [Techem Mieterportal](https://mieter.techem
 2. "Integration hinzufügen" → "Techem DE Mieterportal"
 3. E-Mail und Passwort eingeben
 4. Property-ID wird automatisch aus dem Login-Token erkannt – das Feld kann leer bleiben
-5. Aktualisierungsintervall wählen (Standard: 360 Min / 6 Stunden)
+5. Aktualisierungsintervall wählen (Standard: 360 Min = 6 Stunden, erlaubt 60–1440 Min; später nur durch Neueinrichten änderbar)
 
 ### Zugangsdaten ändern
 
@@ -55,27 +60,29 @@ https://mieter.techem.de/de/PRUN:HZ3:DEU01:XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX/con
 
 | Sensor | Beschreibung | Einheit |
 |--------|-------------|---------|
-| Techem Heizung | Aktueller Monatsverbrauch | kWh |
-| Techem Heizung Energieverbrauch (Dashboard) | Kumulierter Gesamtverbrauch für das HA Energie-Dashboard | kWh |
-| Techem Heizung Gebäudedurchschnitt | Gebäudedurchschnitt zum Vergleich | kWh |
-| Techem Heizung HCU | Heizkostenverteiler-Einheiten | HCU |
-| Techem Warmwasser Volumen | Warmwasserverbrauch (falls vorhanden) | m³ |
+| Techem Heizung | Verbrauch des zuletzt veröffentlichten Monats (Attribut `history`: alle Monatswerte) | kWh |
+| Techem Heizung Energieverbrauch (Dashboard) | Kumulierter Gesamtverbrauch, nur zur Anzeige | kWh |
+| Techem Heizung Gebäudedurchschnitt | Vergleichswert von Techem für denselben Monat | kWh |
+| Techem Heizung HCU | Heizkostenverteiler-Einheiten des Monats (Attribut `history`) | HCU |
+| Techem Warmwasser Volumen | Warmwasserverbrauch des Monats (falls vorhanden) | m³ |
+
+Für Warmwasser, Kaltwasser und Kühlung entstehen die entsprechenden Sensoren, sofern Techem dafür Werte liefert (z. B. "Techem Warmwasser" in kWh oder "Techem Kaltwasser Volumen" in m³).
 
 ### Energie-Dashboard
 
-Die Monatsverbräuche werden als externe Langzeitstatistik importiert (`techem_de:heating_energy`, Name **"Techem Heizung Energieverbrauch"**):
+Die Monatsverbräuche werden als externe Langzeitstatistik importiert (`techem_de:heating_energy`, Name **"Techem Heizung Energieverbrauch"**; für Warmwasser in kWh entsprechend `techem_de:hot_water_energy`):
 
 1. Einstellungen → Dashboards → Energie
 2. **Gasverbrauch** → Quelle hinzufügen
 3. Die Statistik `Techem Heizung Energieverbrauch` auswählen
 
-Die Statistik wird beim Start und danach **automatisch alle 6 Stunden** (bei jedem Coordinator-Update) importiert. Ein manueller Import ist nicht nötig. Der Sensor **"Techem Heizung Energieverbrauch (Dashboard)"** zeigt nur den kumulierten Gesamtverbrauch an und ist im Energie-Dashboard nicht auswählbar. Den Sensor **"Techem Heizung"** (Monatswert) dort nicht auswählen: Er enthält nur den Verbrauch des letzten Monats und keinen fortlaufenden Zählerstand.
+Die Statistik wird beim Start und danach in jedem Aktualisierungsintervall (Standard: alle 6 Stunden) **automatisch** importiert. Ein manueller Import ist nicht nötig. Der Sensor **"Techem Heizung Energieverbrauch (Dashboard)"** zeigt nur den kumulierten Gesamtverbrauch an und ist im Energie-Dashboard nicht auswählbar. Den Sensor **"Techem Heizung"** (Monatswert) dort nicht auswählen: Er enthält nur den Verbrauch des letzten Monats und keinen fortlaufenden Zählerstand.
 
 Der erste importierte Monat zählt voll: Home Assistant rechnet den Verbrauch der ersten Statistikzeile gegen 0, es gibt also weder einen fehlenden ersten Monat noch einen Ausreißer.
 
 ### Automatischer Statistik-Import
 
-Die Verbrauchsdaten werden **automatisch** bei jedem Coordinator-Update (alle 6 Stunden) als Langzeitstatistik ins Energie-Dashboard importiert. Neue Monate werden hinzugefügt, bestehende Einträge aktualisiert (z. B. nachträgliche Korrekturen von Techem) – ohne die vorhandenen Daten zu löschen. Monate, die aus dem 36-Monats-Fenster von Techem herausfallen, bleiben in Home Assistant erhalten, und die Summe läuft lückenlos weiter.
+Die Verbrauchsdaten werden **automatisch** in jedem Aktualisierungsintervall (Standard: alle 6 Stunden) als Langzeitstatistik ins Energie-Dashboard importiert. Neue Monate werden hinzugefügt, bestehende Einträge aktualisiert (z. B. nachträgliche Korrekturen von Techem) – ohne die vorhandenen Daten zu löschen. Monate, die Techem nicht mehr liefert (abgefragt werden die letzten 36 Monate), bleiben in Home Assistant erhalten, und die Summe läuft lückenlos weiter.
 
 ### Manueller Neuimport
 
@@ -95,13 +102,16 @@ Um die importierten Langzeitstatistiken zu entfernen:
 2. Aktion `techem_de.clear_history` auswählen
 3. "Aktion ausführen" klicken
 
-> **Hinweis:** Solange die Integration aktiv ist, wird die Statistik beim nächsten Update (spätestens nach 6 Stunden oder beim Neustart) automatisch wieder importiert.
+> **Hinweis:** Solange die Integration aktiv ist, wird die Statistik beim nächsten Update (spätestens nach einem Aktualisierungsintervall oder beim Neustart) automatisch wieder importiert.
 
 ## Bekannte Einschränkungen
 
 - **Azure AD B2C**: Die Authentifizierung nutzt den programmatischen Login-Flow. Falls Techem CAPTCHA aktiviert, kann der Login fehlschlagen.
 - **Keine offizielle API**: Diese Integration basiert auf Reverse Engineering des Web-Portals. Endpunkte können sich bei Updates ändern.
-- **Rate Limiting**: Das Aktualisierungsintervall sollte nicht unter 60 Minuten gesetzt werden.
+- **Aktualisierungsintervall**: 60–1440 Minuten, wird bei der Einrichtung festgelegt.
+- **Ein Konto pro Home Assistant**: Mehrere Techem-Konten bzw. Wohnungen würden sich dieselben Statistik-IDs (`techem_de:heating_energy` …) teilen.
+- **Wasser in m³**: wird als Sensor angezeigt, aber nicht als Langzeitstatistik importiert.
+- **Kosten**: Für importierte (externe) Statistiken bietet das Energie-Dashboard weder einen festen Preis noch eine Preis-Entität an.
 - **Monatliche Auflösung**: Techem liefert Verbrauchsdaten nur monatlich. Der Dashboard-Sensor aktualisiert sich erst wenn ein neuer Monat in der API erscheint.
 - **Datumszuordnung**: Techem stellt die Verbrauchsdaten eines Monats erst ca. am 4.–5. des Folgemonats bereit. Die Daten werden trotzdem auf den **letzten Tag des jeweiligen Verbrauchsmonats** gebucht. Beispiel: Die Mai-Daten erscheinen Anfang Juni in der API, werden aber auf den 31. Mai gebucht – so wird der Verbrauch im Energie-Dashboard dem korrekten Monat zugeordnet.
 
@@ -124,23 +134,26 @@ logger:
 ## Projektstruktur
 
 ```
-custom_components/techem_de/
-├── __init__.py          # Integration Setup + DataUpdateCoordinator
-├── config_flow.py       # UI-Konfiguration
-├── const.py             # Konstanten (B2C Config, API Pfade)
-├── manifest.json        # HA Manifest
-├── sensor.py            # Sensor-Entitäten
-├── techem_api.py        # API Client (Auth via requests + API via aiohttp)
-└── translations/
-    ├── de.json
-    └── en.json
-
-scripts/
-├── test_auth.py             # Standalone Auth-Test
-├── test_data_structure.py   # Datenstruktur-Test
-└── test_integration.py      # End-to-End Integrationstest
+├── custom_components/techem_de/
+│   ├── __init__.py          # Integration Setup, DataUpdateCoordinator, Statistik-Import
+│   ├── config_flow.py       # Einrichtung, erneute Anmeldung, Neu konfigurieren
+│   ├── const.py             # Konstanten (B2C Config, API Pfade)
+│   ├── manifest.json        # HA Manifest
+│   ├── sensor.py            # Sensor-Entitäten
+│   ├── services.yaml        # Aktionen import_history / clear_history
+│   ├── techem_api.py        # API Client (Auth via requests + API via aiohttp)
+│   └── translations/        # de.json, en.json
+├── docs/architecture.md     # Technischer Aufbau (Login, API, Statistik)
+├── scripts/
+│   ├── test_auth.py             # Standalone Auth-Test
+│   ├── test_data_structure.py   # Datenstruktur-Test
+│   └── test_integration.py      # End-to-End Integrationstest
+├── hacs.json                # HACS/Marketplace-Metadaten
+└── LICENSE
 ```
+
+Die Skripte lesen die Zugangsdaten aus Umgebungsvariablen (`TECHEM_EMAIL`, `TECHEM_PASSWORD`, `TECHEM_PROPERTY_ID`) bzw. Parametern – bitte keine echten Zugangsdaten ins Repository schreiben.
 
 ## Lizenz
 
-MIT
+MIT – siehe [LICENSE](LICENSE)
