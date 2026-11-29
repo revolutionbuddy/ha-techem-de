@@ -85,3 +85,32 @@ Die Monatswerte (`kwh_history`) werden als externe Statistik `techem_de:<service
 - `aiohttp` für API-Datenabrufe (async)
 - HACS-kompatible Custom Integration
 - Config Flow für Einrichtung über die HA-UI
+
+### Projektstruktur
+
+```
+├── custom_components/techem_de/
+│   ├── __init__.py          # Integration Setup, DataUpdateCoordinator, Statistik-Import
+│   ├── config_flow.py       # Einrichtung, erneute Anmeldung, Neu konfigurieren
+│   ├── const.py             # Konstanten (B2C Config, API Pfade)
+│   ├── manifest.json        # HA Manifest
+│   ├── sensor.py            # Sensor-Entitäten
+│   ├── services.yaml        # Aktionen import_history / clear_history
+│   ├── techem_api.py        # API Client (Auth via requests + API via aiohttp)
+│   ├── brand/               # Icon (icon.png, icon@2x.png)
+│   └── translations/        # de.json, en.json
+├── docs/architecture.md     # Dieses Dokument
+├── scripts/
+│   ├── test_auth.py             # Standalone Auth-Test
+│   ├── test_data_structure.py   # Datenstruktur-Test
+│   └── test_integration.py      # End-to-End Integrationstest
+├── hacs.json                # HACS/Marketplace-Metadaten
+└── LICENSE
+```
+
+### Testskripte
+
+Die Skripte unter `scripts/` lesen die Zugangsdaten aus Umgebungsvariablen
+(`TECHEM_EMAIL`, `TECHEM_PASSWORD`, `TECHEM_PROPERTY_ID`) bzw. aus Parametern
+(`test_auth.py --email … --password …`). Bitte keine echten Zugangsdaten ins
+Repository schreiben.
