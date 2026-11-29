@@ -4,7 +4,7 @@ Custom Integration für das deutsche [Techem Mieterportal](https://mieter.techem
 
 ## Voraussetzungen
 
-- Home Assistant 2024.1.0 oder neuer
+- Home Assistant 2025.11.0 oder neuer
 - HACS (für einfache Installation)
 - Techem Mieterportal Zugangsdaten (E-Mail + Passwort)
 - Property-ID wird **automatisch erkannt** (optional manuell konfigurierbar)
@@ -62,11 +62,13 @@ Die Monatsverbräuche werden als externe Langzeitstatistik importiert (`techem_d
 2. **Gasverbrauch** → Quelle hinzufügen
 3. Die Statistik `Techem Heizung Energieverbrauch` auswählen
 
-Die Statistik wird beim Start und danach **automatisch alle 6 Stunden** (bei jedem Coordinator-Update) importiert. Ein manueller Import ist nicht nötig. Der Sensor **"Techem Heizung Energieverbrauch (Dashboard)"** zeigt nur den kumulierten Gesamtverbrauch an und ist im Energie-Dashboard nicht auswählbar.
+Die Statistik wird beim Start und danach **automatisch alle 6 Stunden** (bei jedem Coordinator-Update) importiert. Ein manueller Import ist nicht nötig. Der Sensor **"Techem Heizung Energieverbrauch (Dashboard)"** zeigt nur den kumulierten Gesamtverbrauch an und ist im Energie-Dashboard nicht auswählbar. Den Sensor **"Techem Heizung"** (Monatswert) dort nicht auswählen: Er enthält nur den Verbrauch des letzten Monats und keinen fortlaufenden Zählerstand.
+
+Der erste importierte Monat zählt voll: Home Assistant rechnet den Verbrauch der ersten Statistikzeile gegen 0, es gibt also weder einen fehlenden ersten Monat noch einen Ausreißer.
 
 ### Automatischer Statistik-Import
 
-Die Verbrauchsdaten werden **automatisch** bei jedem Coordinator-Update (alle 6 Stunden) als Langzeitstatistik ins Energie-Dashboard importiert. Neue Monate werden hinzugefügt, bestehende Einträge aktualisiert – ohne die vorhandenen Daten zu löschen.
+Die Verbrauchsdaten werden **automatisch** bei jedem Coordinator-Update (alle 6 Stunden) als Langzeitstatistik ins Energie-Dashboard importiert. Neue Monate werden hinzugefügt, bestehende Einträge aktualisiert (z. B. nachträgliche Korrekturen von Techem) – ohne die vorhandenen Daten zu löschen. Monate, die aus dem 36-Monats-Fenster von Techem herausfallen, bleiben in Home Assistant erhalten, und die Summe läuft lückenlos weiter.
 
 ### Manueller Neuimport
 
@@ -76,7 +78,7 @@ Falls die Statistiken inkonsistent sind oder ein sauberer Neuimport gewünscht i
 2. Aktion `techem_de.import_history` auswählen
 3. "Aktion ausführen" klicken
 
-> **Hinweis:** Der manuelle Import **löscht** zuerst alle bisherigen Statistikdaten und importiert dann alles sauber neu (bis zu 36 Monate, abhängig von der Verfügbarkeit bei Techem).
+> **Hinweis:** Der manuelle Import **löscht** zuerst alle bisherigen Statistikdaten und importiert dann alles sauber neu (bis zu 36 Monate, abhängig von der Verfügbarkeit bei Techem). Monate, die älter sind und von Techem nicht mehr geliefert werden, sind danach **unwiderruflich weg**.
 
 ### Historische Daten löschen
 
@@ -85,6 +87,8 @@ Um die importierten Langzeitstatistiken zu entfernen:
 1. Entwicklerwerkzeuge → Aktionen
 2. Aktion `techem_de.clear_history` auswählen
 3. "Aktion ausführen" klicken
+
+> **Hinweis:** Solange die Integration aktiv ist, wird die Statistik beim nächsten Update (spätestens nach 6 Stunden oder beim Neustart) automatisch wieder importiert.
 
 ## Bekannte Einschränkungen
 

@@ -47,15 +47,28 @@ Die Integration erstellt folgende Sensoren (je nach verfügbaren Daten):
 
 | Sensor | Beschreibung | Einheit |
 |--------|-------------|---------|
-| `sensor.techem_heizung` | Heizungsverbrauch | kWh |
-| `sensor.techem_heizung_durchschnitt` | Gebäudedurchschnitt Heizung | kWh |
+| `sensor.techem_heizung` | Verbrauch des letzten Monats (Attribut `history`: Monatswerte) | kWh |
+| `sensor.techem_heizung_energieverbrauch_dashboard` | Kumulierter Gesamtverbrauch (nur Anzeige) | kWh |
+| `sensor.techem_heizung_gebaudedurchschnitt` | Gebäudedurchschnitt Heizung | kWh |
 | `sensor.techem_heizung_hcu` | Heizkostenverteiler-Einheiten | HCU |
-| `sensor.techem_warmwasser` | Warmwasserverbrauch (falls vorhanden) | m³ |
-| `sensor.techem_*_status` | Ablesstatus | – |
+| `sensor.techem_warmwasser_volumen` | Warmwasserverbrauch (falls vorhanden) | m³ |
+
+Ablesestatus und Qualität stehen als Attribute am Verbrauchssensor.
+
+### Langzeitstatistik (Energie-Dashboard)
+
+Die Monatswerte (`kwh_history`) werden als externe Statistik `techem_de:<service>_energy`
+(z. B. `techem_de:heating_energy`) importiert – beim Start und nach jedem Update:
+
+- Zeitstempel: letzter Tag des Verbrauchsmonats, 00:00 UTC
+- `sum` = kumulierte Summe; die erste Zeile enthält den Wert des ersten Monats,
+  sodass Home Assistant ihn als Verbrauch gegen 0 rechnet
+- Fällt ein Monat aus dem 36-Monats-Fenster der API, setzt der Import die Summe
+  an der zuletzt gespeicherten Zeile davor fort
 
 ### Technologie-Stack
 
-- Python 3.9+
+- Home Assistant ab 2025.11 (Statistik-Metadaten mit `mean_type` und `unit_class`)
 - `requests` für Auth (Azure AD B2C, via Executor)
 - `aiohttp` für API-Datenabrufe (async)
 - HACS-kompatible Custom Integration

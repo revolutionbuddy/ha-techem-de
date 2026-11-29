@@ -339,40 +339,48 @@ class TechemEnergyDashboardSensor(CoordinatorEntity, RestoreEntity, SensorEntity
         if self._cumulative is None:
             self._cumulative = self._calculate_cumulative_from_history()
 
+    def _history(self) -> dict[str, float]:
+        """Return the kWh history as period -> value."""
+        if not self.coordinator.data:
+            return {}
+        svc = self.coordinator.data.get("services", {}).get(self._service_key, {})
+        return {
+            item["period"]: item["value"]
+            for item in svc.get("kwh_history", [])
+            if item.get("period") and item.get("value") is not None
+        }
+
     def _calculate_cumulative_from_history(self) -> float | None:
         """Sum all historical kWh values to build the cumulative total."""
-        if not self.coordinator.data or "services" not in self.coordinator.data:
-            return None
-        services = self.coordinator.data["services"]
-        svc = services.get(self._service_key, {})
-        history = svc.get("kwh_history", [])
+        history = self._history()
         if not history:
             return None
-        total = sum(
-            item.get("value", 0) for item in history if item.get("value") is not None
-        )
-        if history:
-            self._last_period = history[0].get("period")
-        return round(total, 1)
+        self._last_period = max(history)
+        return round(sum(history.values()), 1)
 
     @property
     def native_value(self) -> float | None:
         """Return the cumulative consumption value."""
-        if not self.coordinator.data or "services" not in self.coordinator.data:
+        if self._cumulative is None:
+            self._cumulative = self._calculate_cumulative_from_history()
             return self._cumulative
-        services = self.coordinator.data["services"]
-        svc = services.get(self._service_key, {})
-        current_period = self.coordinator.data.get("period")
 
-        # If period changed, add new month's consumption to cumulative total
-        if current_period and current_period != self._last_period:
-            kwh_data = svc.get("kwh", {})
-            new_value = kwh_data.get("value")
-            if new_value is not None and self._cumulative is not None:
-                self._cumulative = round(self._cumulative + new_value, 1)
-                self._last_period = current_period
-            elif self._cumulative is None:
-                self._cumulative = self._calculate_cumulative_from_history()
+        history = self._history()
+        if not history:
+            return self._cumulative
+
+        if self._last_period is None:
+            # Restored without reference month: count only months published from now on
+            self._last_period = max(history)
+
+        # Add every month newer than the last counted one, so no month is lost
+        # if several months were published since the last update.
+        new_periods = [period for period in history if period > self._last_period]
+        if new_periods:
+            self._cumulative = round(
+                self._cumulative + sum(history[period] for period in new_periods), 1
+            )
+            self._last_period = max(new_periods)
 
         return self._cumulative
 

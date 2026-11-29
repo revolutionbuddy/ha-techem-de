@@ -444,20 +444,26 @@ class TechemApiClient:
         except TechemApiError:
             statistics = []
 
-        # Fetch history for all available services/units
-        history: dict[str, list[dict]] = {}
-        try:
-            for item in consumption:
-                service = item.get("service", "")
-                unit = item.get("unitOfMeasure", "")
-                key = f"{service}_{unit}".lower()
-                if key not in history:
-                    hist_data = await self._fetch_consumption_history(
-                        service, unit, limit=36
-                    )
-                    history[key] = hist_data
-        except TechemApiError:
-            _LOGGER.debug("History fetch failed, continuing without")
+        # Fetch history for all available services/units.
+        # Keyed by (service, unit): service names like "hot_water" contain "_".
+        history: dict[tuple[str, str], list[dict]] = {}
+        for item in consumption:
+            service = item.get("service", "")
+            unit = item.get("unitOfMeasure", "")
+            key = (service.lower(), unit.lower())
+            if key in history:
+                continue
+            try:
+                history[key] = await self._fetch_consumption_history(
+                    service, unit, limit=36
+                )
+            except TechemApiError as err:
+                _LOGGER.debug(
+                    "History fetch for %s/%s failed, continuing without: %s",
+                    service,
+                    unit,
+                    err,
+                )
 
         # Structure the data
         result: dict = {
@@ -493,10 +499,7 @@ class TechemApiClient:
                 }
 
         # Add history per service/unit
-        for key, hist_items in history.items():
-            parts = key.split("_", 1)
-            service = parts[0]
-            unit = parts[1] if len(parts) > 1 else ""
+        for (service, unit), hist_items in history.items():
             if service in result["services"]:
                 hist_list = []
                 for h in hist_items:

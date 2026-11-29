@@ -1,13 +1,15 @@
 import_history:
-  name: Verbrauchshistorie importieren
+  name: Verbrauchshistorie neu importieren
   description: >
-    Importiert alle bei Techem verfügbaren historischen Monatsverbrauchsdaten
-    (bis zu 36 Monate) in die Home Assistant Langzeitstatistik.
-    Die Daten erscheinen danach im Energie-Dashboard.
-    Dieser Service muss nur einmalig aufgerufen werden.
+    Der Import läuft automatisch beim Start und nach jedem Update.
+    Dieser Service ist nur für einen sauberen Neuimport gedacht: Er löscht
+    zuerst die vorhandene Langzeitstatistik und importiert dann alle bei
+    Techem verfügbaren Monatswerte (bis zu 36 Monate) neu. Ältere Monate,
+    die Techem nicht mehr liefert, gehen dabei verloren.
 
 clear_history:
   name: Verbrauchshistorie löschen
   description: >
-    Löscht alle importierten Langzeitstatistik-Daten der
-    Techem Energieverbrauch Dashboard-Entitäten.
+    Löscht die importierte Langzeitstatistik (techem_de:*_energy).
+    Solange die Integration aktiv ist, wird sie beim nächsten Update
+    automatisch neu importiert.
