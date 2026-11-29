@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/revolutionbuddy/ha-techem-de/main/custom_components/techem_de/brand/icon@2x.png" alt="Logo: Techem Mieterportal für Home Assistant" width="128" align="right">
+
 # Techem Mieterportal für Home Assistant (Techem DE)
 
 [![HACS / Marketplace](https://img.shields.io/badge/HACS%20%2F%20Marketplace-Custom-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=revolutionbuddy&repository=ha-techem-de&category=integration)
@@ -160,6 +162,7 @@ logger:
 │   ├── sensor.py            # Sensor-Entitäten
 │   ├── services.yaml        # Aktionen import_history / clear_history
 │   ├── techem_api.py        # API Client (Auth via requests + API via aiohttp)
+│   ├── brand/               # Icon (icon.png, icon@2x.png)
 │   └── translations/        # de.json, en.json
 ├── docs/architecture.md     # Technischer Aufbau (Login, API, Statistik)
 ├── scripts/
