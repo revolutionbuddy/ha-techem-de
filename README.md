@@ -35,6 +35,13 @@ Custom Integration für das deutsche [Techem Mieterportal](https://mieter.techem
 4. Property-ID wird automatisch aus dem Login-Token erkannt – das Feld kann leer bleiben
 5. Aktualisierungsintervall wählen (Standard: 360 Min / 6 Stunden)
 
+### Zugangsdaten ändern
+
+- **Automatisch:** Lehnt Techem die gespeicherten Zugangsdaten ab (z. B. nach einer Passwortänderung), stoppt die Integration die Anmeldeversuche. Unter Einstellungen → Geräte & Dienste erscheint "Erneute Authentifizierung erforderlich" – dort das neue Passwort eingeben.
+- **Manuell:** Einstellungen → Geräte & Dienste → Techem DE Mieterportal → ⋮ → **Neu konfigurieren** → E-Mail und Passwort ändern.
+
+Die Zugangsdaten werden vor dem Speichern geprüft. Wohnung (Property-ID), Verbrauchsdaten und Energie-Dashboard bleiben unverändert.
+
 ### Property-ID manuell ermitteln (Fallback)
 
 Falls die automatische Erkennung nicht funktioniert, findest du deine Property-ID in der URL nach dem Login auf mieter.techem.de:
@@ -104,6 +111,7 @@ Um die importierten Langzeitstatistiken zu entfernen:
 - Prüfe E-Mail und Passwort
 - Teste ob du dich manuell auf https://mieter.techem.de einloggen kannst
 - Azure AD B2C könnte CAPTCHA erfordern → Logge dich erst manuell ein
+- Neue Zugangsdaten eintragen: siehe [Zugangsdaten ändern](#zugangsdaten-ändern)
 
 ### Logs aktivieren
 ```yaml

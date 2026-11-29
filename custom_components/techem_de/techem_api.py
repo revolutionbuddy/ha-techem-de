@@ -41,6 +41,10 @@ class TechemAuthError(Exception):
     """Authentication error."""
 
 
+class TechemInvalidCredentialsError(TechemAuthError):
+    """Techem rejected the email/password combination."""
+
+
 class TechemApiError(Exception):
     """API communication error."""
 
@@ -183,13 +187,13 @@ class TechemApiClient:
                 f"Login fehlgeschlagen: Status {resp.status_code}"
             )
 
-        # Check for B2C error in JSON response
+        # Check for B2C error in JSON response (rejected email/password)
         if resp.text.strip():
             try:
                 sa_json = resp.json()
                 if sa_json.get("status") == "400" or "error" in sa_json:
                     msg = sa_json.get("message", "Login fehlgeschlagen")
-                    raise TechemAuthError(msg)
+                    raise TechemInvalidCredentialsError(msg)
             except (json.JSONDecodeError, ValueError):
                 pass
 

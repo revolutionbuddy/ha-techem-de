@@ -10,6 +10,22 @@
                     "property_id": "Property ID (leave empty for auto-detection)",
                     "scan_interval": "Update interval (minutes)"
                 }
+            },
+            "reauth_confirm": {
+                "title": "Renew Techem credentials",
+                "description": "Techem rejected the stored credentials for {email}, for example after a password change. Login attempts are paused until new credentials are entered.",
+                "data": {
+                    "email": "Email address",
+                    "password": "Password"
+                }
+            },
+            "reconfigure": {
+                "title": "Change Techem credentials",
+                "description": "New credentials for the Techem tenant portal. Apartment (property ID), consumption data and Energy dashboard stay unchanged.",
+                "data": {
+                    "email": "Email address",
+                    "password": "Password"
+                }
             }
         },
         "error": {

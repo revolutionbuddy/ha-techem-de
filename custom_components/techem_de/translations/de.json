@@ -10,6 +10,22 @@
                     "property_id": "Property-ID (leer lassen für automatische Erkennung)",
                     "scan_interval": "Aktualisierungsintervall (Minuten)"
                 }
+            },
+            "reauth_confirm": {
+                "title": "Techem-Zugangsdaten erneuern",
+                "description": "Techem hat die gespeicherten Zugangsdaten für {email} abgelehnt, zum Beispiel nach einer Passwortänderung. Bis neue Zugangsdaten eingegeben sind, pausiert die Integration die Anmeldeversuche.",
+                "data": {
+                    "email": "E-Mail-Adresse",
+                    "password": "Passwort"
+                }
+            },
+            "reconfigure": {
+                "title": "Techem-Zugangsdaten ändern",
+                "description": "Neue Zugangsdaten für das Techem Mieterportal. Wohnung (Property-ID), Verbrauchsdaten und Energie-Dashboard bleiben unverändert.",
+                "data": {
+                    "email": "E-Mail-Adresse",
+                    "password": "Passwort"
+                }
             }
         },
         "error": {

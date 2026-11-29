@@ -26,6 +26,18 @@ Das deutsche Techem Mieterportal (mieter.techem.de) verwendet Azure AD B2C für 
 da aiohttp mit dem B2C SelfAsserted-Endpoint inkompatibel ist (HTTP 400 bei POST).
 Dies ist ein übliches Muster in HA-Integrationen mit komplexem OAuth.
 
+### Abgelehnte Zugangsdaten
+
+- Antwortet `/SelfAsserted` mit einem Fehler (z. B. "Invalid username or password."),
+  wirft der Client `TechemInvalidCredentialsError`. Der Coordinator meldet das als
+  `ConfigEntryAuthFailed`: HA plant keine weiteren Abrufe mehr und startet den
+  Reauth-Flow (`reauth_confirm`), der neue Zugangsdaten abfragt.
+- Andere Fehler beim Login (Techem nicht erreichbar, CAPTCHA, fehlender Redirect)
+  bleiben `TechemAuthError` → `UpdateFailed`; HA versucht es beim nächsten Intervall erneut.
+- Manuell lassen sich die Zugangsdaten über "Neu konfigurieren" (`reconfigure`) ändern.
+  Beide Flows prüfen den Login und übernehmen nur E-Mail und Passwort; die Property-ID
+  bleibt unverändert.
+
 ### Consumption API
 
 Base URL: `https://mieter.techem.de/api`
