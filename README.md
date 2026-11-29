@@ -1,6 +1,24 @@
-# Techem DE Mieterportal – Home Assistant Integration
+# Techem Mieterportal für Home Assistant (Techem DE)
 
-Custom Integration für das deutsche [Techem Mieterportal](https://mieter.techem.de) zur Abfrage von Heizungs- und Warmwasserverbrauchsdaten in Home Assistant.
+[![HACS / Marketplace](https://img.shields.io/badge/HACS%20%2F%20Marketplace-Custom-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=revolutionbuddy&repository=ha-techem-de&category=integration)
+[![GitHub Release](https://img.shields.io/github/v/release/revolutionbuddy/ha-techem-de)](https://github.com/revolutionbuddy/ha-techem-de/releases)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.11%2B-18BCF2.svg)](https://www.home-assistant.io)
+[![License: MIT](https://img.shields.io/github/license/revolutionbuddy/ha-techem-de)](LICENSE)
+
+Inoffizielle Home-Assistant-Integration für das deutsche [Techem Mieterportal](https://mieter.techem.de): Holt die monatliche Verbrauchsinformation (Heizung, Warmwasser, Kaltwasser) mit deinem Mieterportal-Login nach Home Assistant – inklusive der **kompletten Verbrauchshistorie im Energie-Dashboard**, jeder Monat korrekt datiert.
+
+**English:** Unofficial Home Assistant custom integration for the German Techem tenant portal (mieter.techem.de). Imports your monthly heating and hot water consumption, including the full history, into the Home Assistant Energy dashboard. Installable via HACS or the Home Assistant Marketplace.
+
+## Funktionen
+
+- Einrichtung über die Oberfläche mit E-Mail und Passwort des Mieterportals, Property-ID wird automatisch erkannt
+- Komplette im Portal verfügbare Monatshistorie (bis zu 36 Monate) als Langzeitstatistik fürs Energie-Dashboard – rückwirkend und im richtigen Monat gebucht; ältere Monate bleiben in Home Assistant erhalten
+- Automatische Aktualisierung; neue Monate und nachträgliche Korrekturen von Techem werden übernommen
+- Sensoren für Heizung (kWh, Heizkostenverteiler-Einheiten), Warmwasser/Kaltwasser (kWh, m³) und den Techem-Vergleichswert
+- Erneute Anmeldung nach Passwortänderung und "Neu konfigurieren" für neue Zugangsdaten
+- Deutsche und englische Oberfläche
+
+> Diese Integration ist kein Produkt der Techem GmbH und steht in keiner Verbindung zu ihr.
 
 ## Voraussetzungen
 
