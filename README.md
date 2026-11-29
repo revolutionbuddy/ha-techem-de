@@ -9,6 +9,10 @@
 
 Holt deine monatliche Verbrauchsinformation aus dem [Techem Mieterportal](https://mieter.techem.de) – Heizung, Warmwasser und Kaltwasser – nach Home Assistant, inklusive der **kompletten Verbrauchshistorie im Energie-Dashboard**.
 
+![Energie-Dashboard in Home Assistant: Heizverbrauch 2025 aus dem Techem Mieterportal](https://raw.githubusercontent.com/revolutionbuddy/ha-techem-de/main/docs/images/energie-dashboard.png)
+
+*Energie-Dashboard in Home Assistant: der Heizverbrauch 2025, rückwirkend aus dem Techem Mieterportal importiert.*
+
 ## Was du bekommst – und was nicht
 
 **Du bekommst**

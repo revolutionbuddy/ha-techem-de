@@ -99,7 +99,9 @@ Die Monatswerte (`kwh_history`) werden als externe Statistik `techem_de:<service
 │   ├── techem_api.py        # API Client (Auth via requests + API via aiohttp)
 │   ├── brand/               # Icon (icon.png, icon@2x.png)
 │   └── translations/        # de.json, en.json
-├── docs/architecture.md     # Dieses Dokument
+├── docs/
+│   ├── architecture.md      # Dieses Dokument
+│   └── images/              # Screenshot fürs README
 ├── scripts/
 │   ├── test_auth.py             # Standalone Auth-Test
 │   ├── test_data_structure.py   # Datenstruktur-Test
